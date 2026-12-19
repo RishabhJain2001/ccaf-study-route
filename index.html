@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCAF study route</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--sea:light-dark(#bfe3ee,#133340);--ink:light-dark(#13242e,#e4ecef);--mut:light-dark(#4b5b63,#a5b8c0);--br:light-dark(#a8551b,#d9965f);--rt:light-dark(#d6127e,#ff5aa8);--card:light-dark(#ffffff,#122833);--rule:light-dark(#dcd8c6,#28434f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.05;margin:0 0 .45em}
+h1{font-size:clamp(32px,5vw,46px)}
+h2{font-size:clamp(26px,3.6vw,38px)}
+h3{font-size:19px;margin-top:1.2em}
+p{margin:0 0 .8em;max-width:68ch}
+a{color:var(--rt);text-underline-offset:2px}
+code{font-size:.92em;background:var(--sea);padding:0 4px;overflow-wrap:anywhere}
+:focus-visible{outline:3px solid var(--rt);outline-offset:2px}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto}
+.mut{color:var(--mut)}
+.small{font-size:14px}
+
+.hero{background:var(--sea)}
+.hero .in{display:grid;gap:24px;grid-template-columns:minmax(0,1fr);align-items:center}
+@media(min-width:900px){.hero .in{grid-template-columns:minmax(0,350px) minmax(0,1fr)}}
+.panel{background:var(--card);border:2px solid var(--ink);padding:20px}
+.panel h1{margin-bottom:.3em}
+.big{font-size:clamp(34px,5vw,44px);font-weight:800;line-height:1}
+.track{height:10px;background:var(--rule);margin:8px 0 12px}
+.fill{height:100%;background:var(--rt);width:0}
+.panel label{display:block;font-weight:600;margin-top:14px}
+input[type=date]{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);width:100%;margin-top:4px}
+#here a{font-weight:800}
+#map{width:100%;display:block;overflow:visible}
+#map a{cursor:pointer}
+#map a:focus-visible circle{stroke:var(--rt);stroke-width:5}
+
+nav.scroll{display:flex;gap:4px;overflow-x:auto;padding:6px max(5vw,16px);background:var(--bg);border-bottom:1px solid var(--rule)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+nav a{flex:none;padding:8px 14px;border-radius:999px;text-decoration:none;color:var(--ink);font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+nav a:hover{background:var(--sea)}
+
+.steps{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));counter-reset:s;margin-top:8px}
+.step{border-top:4px solid var(--ink);padding-top:12px}
+.step b{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--bg);margin-bottom:8px}
+
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:20px;margin:8px 0 28px}
+.fact .big{display:block}
+.fact span{color:var(--mut)}
+.bars{max-width:820px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;margin:14px 0}
+.bar .track{grid-column:1/-1;margin:2px 0}
+.bar .fill{background:var(--ink)}
+.bar:first-child .fill{background:var(--rt)}
+.bar small{grid-column:1/-1;color:var(--mut);font-size:15px}
+.two{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:12px}
+.box{background:var(--card);border:1px solid var(--rule);padding:16px 18px}
+.box ul{margin:0;padding-left:1.1em}
+.box li{margin:4px 0}
+.scen{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-top:10px}
+.scen div{background:var(--card);border:1px solid var(--rule);padding:12px 14px}
+
+.route{background:var(--bg)}
+details.wk{background:var(--card);border:1px solid var(--rule);margin:10px 0}
+details.wk[open]{border-color:var(--ink)}
+summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 14px;align-items:center;padding:12px 16px;cursor:pointer;min-height:60px;list-style:none}
+summary::-webkit-details-marker{display:none}
+.num{font-weight:800;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--ink);grid-row:span 2}
+.wk.done .num{background:var(--rt);border-color:var(--rt);color:#fff}
+.wk.here .num{border:4px solid var(--rt)}
+.wt{font-weight:800;font-size:18px;line-height:1.2}
+.wd{color:var(--mut);font-size:14px}
+.wp{grid-row:span 2;font-weight:600;color:var(--mut);font-size:14px;white-space:nowrap}
+.wk.done .wp{color:var(--rt)}
+.body{padding:0 16px 18px}
+.goal{font-size:17px;font-weight:600}
+ul.tasks{list-style:none;padding:0;margin:0}
+ul.tasks li{display:flex;gap:12px;align-items:flex-start;border-top:1px solid var(--rule)}
+ul.tasks li label{flex:1;padding:10px 0;cursor:pointer;min-height:44px}
+ul.tasks li input{width:22px;height:22px;margin:12px 0 0;accent-color:var(--rt);flex:none;cursor:pointer}
+ul.tasks .meta{color:var(--mut);font-size:14px;margin-left:6px}
+.note{background:var(--sea);padding:10px 14px;margin:12px 0;font-size:15px}
+fieldset{border:1px solid var(--rule);padding:12px 14px;margin:12px 0}
+legend{font-weight:600;padding:0 6px;max-width:100%}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:8px 6px;min-height:44px;cursor:pointer}
+.opt input{width:20px;height:20px;margin:3px 0 0;accent-color:var(--rt);flex:none}
+.fb{margin-top:6px;padding:10px 12px;background:var(--sea);font-size:15px}
+.fb b{color:var(--rt)}
+.fb.ok b{color:var(--ink)}
+
+.self{background:var(--card);border-block:1px solid var(--rule)}
+.rate{display:grid;grid-template-columns:minmax(0,1fr);gap:6px 16px;padding:12px 0;border-top:1px solid var(--rule);align-items:center}
+@media(min-width:720px){.rate{grid-template-columns:minmax(0,15em) minmax(0,1fr)}}
+.rate b{font-weight:600}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:44px;padding:8px 14px;border:1px solid var(--ink);background:transparent;color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#focus{margin-top:18px}
+#focus li{margin:6px 0}
+
+.res{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.res ul{list-style:none;padding:0;margin:0}
+.res li{padding:7px 0;border-top:1px solid var(--rule)}
+.res li span{color:var(--mut);font-size:14px}
+
+.dark{background:var(--ink);color:var(--bg)}
+.dark a{color:var(--bg)}
+.dark ol{padding-left:1.3em;max-width:72ch}
+.dark li{margin:8px 0}
+.dark .two .box{background:transparent;border-color:color-mix(in srgb,var(--bg) 35%,transparent)}
+footer{font-size:14px;color:var(--mut)}
+.btn{min-height:44px;padding:8px 16px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font:inherit;font-weight:600;cursor:pointer;margin-top:6px}
+#copybox{width:100%;min-height:150px;margin-top:8px;font:14px/1.4 ui-monospace,Menlo,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--ink);padding:8px}
+</style>
+</head>
+<body>
+
+<section class="band hero">
+ <div class="in">
+  <div class="panel">
+   <h1>CCAF study route</h1>
+   <p>A 10-week route to the Claude Certified Architect – Foundations exam, for a Java developer who is new to AI. Follow one week at a time and tick things off as you go.</p>
+   <div class="big" id="cnt">0 / 0</div>
+   <div class="mut">tasks done</div>
+   <div class="mut small" id="qs">0 practice questions answered</div>
+   <div class="track" aria-hidden="true"><div class="fill" id="bar"></div></div>
+   <p><a href="CCAF-Handwritten-Notes.pdf"><b>Handwritten notes (PDF, 14 pages)</b></a>: print them or read them before each week.</p>
+   <p id="here">You are here: <a href="#week-1">Week 1</a></p>
+   <label for="start">My start date</label>
+   <input type="date" id="start">
+   <p class="small" style="margin-top:8px">Suggested exam week: <b id="exam">–</b></p>
+   <p class="small mut" id="save">Loading your progress…</p>
+   <button type="button" class="btn" id="copy">Copy my progress</button>
+   <p class="small mut" id="copied" role="status" style="margin:6px 0 0"></p>
+   <textarea id="copybox" hidden aria-label="Your progress summary"></textarea>
+  </div>
+  <svg id="map" role="img" aria-label="Route map of the 10 study weeks ending at the exam"></svg>
+ </div>
+</section>
+
+<nav class="scroll" aria-label="Sections">
+ <a href="#start-here">How to use</a><a href="#exam-facts">The exam</a><a href="#weeks">Weekly route</a><a href="#self-check">Self-check</a><a href="#resources">Resources</a><a href="#exam-tips">Exam tips</a>
+</nav>
+
+<section class="band" id="start-here">
+ <div class="in">
+  <h2>How to use this guide</h2>
+  <div class="steps">
+   <div class="step"><b>1</b><h3 style="margin-top:0">Set your start date</h3><p>At the top. Every week gets its dates, and you see when to book the exam.</p></div>
+   <div class="step"><b>2</b><h3 style="margin-top:0">Rate your starting skills</h3><p>In the <a href="#self-check">self-check</a>. It tells you which weeks need extra time.</p></div>
+   <div class="step"><b>3</b><h3 style="margin-top:0">One week at a time</h3><p>Each week: <b>learn</b> (courses, reading), <b>build</b> (hands-on), then <b>check</b> (two practice questions). About 15 hours a week, or 2–3 hours a day.</p></div>
+  </div>
+  <p class="small mut" style="margin-top:14px">Your ticks, answers and ratings save in this browser as you go, so use the same browser each time. To share how you are doing, press <b>Copy my progress</b> at the top and paste it into a message.</p>
+ </div>
+</section>
+
+<section class="band" id="exam-facts" style="background:var(--card);border-block:1px solid var(--rule)">
+ <div class="in">
+  <h2>The exam in one minute</h2>
+  <div class="facts">
+   <div class="fact"><span class="big">60</span><span>questions, multiple choice</span></div>
+   <div class="fact"><span class="big">2 h</span><span>time limit</span></div>
+   <div class="fact"><span class="big">720</span><span>to pass, out of 1,000</span></div>
+   <div class="fact"><span class="big">$125</span><span>per attempt (US)</span></div>
+   <div class="fact"><span class="big">12 mo</span><span>valid, then free renewal</span></div>
+  </div>
+  <h3>What it tests, and how much</h3>
+  <div class="bars" id="bars"></div>
+  <h3>Every question sits inside a real-life situation</h3>
+  <p>You get 4 of these 6, picked at random.</p>
+  <div class="scen" id="scen"></div>
+  <div class="two">
+   <div class="box"><h3 style="margin-top:0">Study these</h3><ul>
+    <li>Agents, and a boss agent handing work to helper agents</li><li>Tools and MCP (connecting Claude to your systems)</li><li>Claude Code setup: CLAUDE.md, rules, skills, commands</li><li>Prompts, examples and guaranteed JSON output</li><li>Errors, long conversations, and handing over to a human</li></ul></div>
+   <div class="box"><h3 style="margin-top:0">Skip these for now</h3><ul>
+    <li>How AI models are trained, transformers, RLHF</li><li>Embeddings and vector databases (RAG)</li><li>Streaming, rate limits and API pricing</li><li>OAuth, API key rotation, cloud setup (AWS, GCP, Azure)</li><li>Hosting MCP servers, computer use, image analysis</li></ul>
+    <p class="small mut" style="margin:10px 0 0">The official guide lists these as not tested. They are useful for work later.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band route" id="weeks">
+ <div class="in">
+  <h2>The 10-week route</h2>
+  <p>Open a week to see what to learn, what to build and two practice questions. The tasks are based on the four practice exercises in the official exam guide.</p>
+  <div id="wklist"></div>
+ </div>
+</section>
+
+<section class="band self" id="self-check">
+ <div class="in">
+  <h2>Where are you starting from?</h2>
+  <p>Be honest. Nobody grades this. It only adjusts where you spend extra time.</p>
+  <div id="rates"></div>
+  <div id="focus"></div>
+ </div>
+</section>
+
+<section class="band" id="resources">
+ <div class="in">
+  <h2>All study resources</h2>
+  <p>Everything is free and official, from Anthropic unless marked. All links checked on 13 Dec 2026.</p>
+  <div class="res" id="res"></div>
+ </div>
+</section>
+
+<section class="band dark" id="exam-tips">
+ <div class="in">
+  <h2>How to think in the exam</h2>
+  <p>Most questions ask for the <b>best next step</b> or the <b>real cause</b>. These rules come from the official sample answers.</p>
+  <ol>
+   <li>If a rule must <b>always</b> hold (identity checks, money limits), enforce it in <b>code</b>, such as a hook or a check, not in the prompt.</li>
+   <li>Pick the <b>simplest fix for the real cause</b>, like clearer tool descriptions or explicit criteria, before building new systems.</li>
+   <li>Don't trust the AI's own confidence score, or the customer's mood, to make decisions.</li>
+   <li>When something fails, pass on <b>clear error details</b>. Never report a failure as an empty success, and never stop everything for one failure.</li>
+   <li>Give each agent <b>only the tools it needs</b>.</li>
+   <li>A bigger context window does not fix poor focus. <b>Split big jobs</b> into smaller passes.</li>
+   <li>Batch processing is half price but slow. Use it only for work <b>nobody is waiting on</b>.</li>
+  </ol>
+  <div class="two" style="margin-top:24px">
+   <div class="box"><h3 style="margin-top:0">Booking</h3><ol>
+    <li>Anthropic Partner Academy → exam page → Register</li><li>Continue to Pearson VUE, choose online or test centre, pick a date, pay</li><li>Your name must match your photo ID exactly</li><li>Change or cancel: online up to 1 hour before, test centre up to 48 hours before</li></ol></div>
+   <div class="box"><h3 style="margin-top:0">If you don't pass</h3><ol>
+    <li>Wait 14 days, then 30, then 90 between attempts</li><li>Up to 4 attempts in 12 months; the fee applies each time</li><li>The score report shows % correct per topic. Use it to choose what to re-study</li><li>Never use leaked "exam dumps". They break the exam rules and can cost you the certificate.</li></ol></div>
+  </div>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="in">
+  <p>Built from the official <a href="https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946250/Claude_Certified_Architect_-_Foundations_Exam_Guide.pdf">exam guide, version 1.1 (November 2026)</a> and Anthropic's documentation. The plan and practice questions are a mentor's suggestions, not official material, and are not real exam questions. Exam help: certifications-support@anthropic.com</p>
+ </div>
+</footer>
+
+<script>
+{
+const A = (u, t) => `<a href="${u}">${t}</a>`;
+const L = {
+ cap:"https://academy.claude.com/courses/ai-capabilities-and-limitations", p101:"https://academy.claude.com/courses/claude-platform-101",
+ cc101:"https://academy.claude.com/courses/claude-code-101", ccia:"https://academy.claude.com/courses/claude-code-in-action",
+ skillsc:"https://academy.claude.com/courses/introduction-to-agent-skills", subc:"https://academy.claude.com/courses/introduction-to-subagents",
+ mcpc:"https://academy.claude.com/courses/introduction-to-model-context-protocol", mcpa:"https://academy.claude.com/courses/model-context-protocol-advanced-topics",
+ evals:"https://academy.claude.com/courses/introduction-to-evals",
+ start:"https://platform.claude.com/docs/en/get-started", tools:"https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview",
+ define:"https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools", stop:"https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons",
+ prompt:"https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+ tut:"https://github.com/anthropics/prompt-eng-interactive-tutorial", so:"https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
+ batch:"https://platform.claude.com/docs/en/build-with-claude/batch-processing", ctx:"https://platform.claude.com/docs/en/build-with-claude/context-windows",
+ ccdocs:"https://code.claude.com/docs", best:"https://code.claude.com/docs/en/best-practices", mem:"https://code.claude.com/docs/en/memory",
+ skills:"https://code.claude.com/docs/en/skills", hooks:"https://code.claude.com/docs/en/hooks", ccmcp:"https://code.claude.com/docs/en/mcp",
+ ci:"https://code.claude.com/docs/en/headless", flows:"https://code.claude.com/docs/en/common-workflows",
+ sdk:"https://code.claude.com/docs/en/agent-sdk/overview", loop:"https://code.claude.com/docs/en/agent-sdk/agent-loop",
+ sdkhooks:"https://code.claude.com/docs/en/agent-sdk/hooks", sess:"https://code.claude.com/docs/en/agent-sdk/sessions", sdksub:"https://code.claude.com/docs/en/agent-sdk/subagents",
+ mcparch:"https://modelcontextprotocol.io/docs/learn/architecture", mcpsrv:"https://modelcontextprotocol.io/docs/learn/server-concepts",
+ bea:"https://www.anthropic.com/research/building-effective-agents", wta:"https://www.anthropic.com/engineering/writing-tools-for-agents",
+ cea:"https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents", mars:"https://www.anthropic.com/engineering/multi-agent-research-system",
+ java:"https://github.com/anthropics/anthropic-sdk-java", cook:"https://github.com/anthropics/claude-cookbooks",
+ guide:"https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946250/Claude_Certified_Architect_-_Foundations_Exam_Guide.pdf",
+ pv:"https://www.pearsonvue.com/us/en/anthropic.html",
+ devjava:"https://dev.java/learn/", http:"https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview", git:"https://git-scm.com/book/en/v2", py:"https://docs.python.org/3/tutorial/"
+};
+
+const W = [
+ {t:"Basics and setup", s:"Basics", g:"Understand what an AI model can and can't do, and get your computer ready.",
+  learn:[[L.cap,"AI capabilities and limitations","Course, 3.5 h"],[L.start,"Get started with Claude","Docs"]],
+  build:["Install Java 17+, Maven, Python 3.11+, Git and Node.js",
+   `Install ${A(L.ccdocs,"Claude Code")} and run it once in a test folder`,
+   "Create a Claude Console account, add a small credit (about US$10–25) and set a low monthly spend limit",
+   "Create an API key and keep it in an environment variable, never in your code",
+   "Make your first API call from Python or Java and print the reply"],
+  q:[
+   {q:"An AI model confidently gives you a wrong release date for a library. What most likely happened?",
+    o:["It searched the web and found a bad page","It produced likely-sounding text without a reliable fact behind it (a hallucination)","The API returned another user's cached answer","Its context window was full"],a:1,
+    e:"Models write the most likely next words. If the fact isn't in their training or in what you sent, they can still produce fluent, wrong text. Giving the model the source text in the prompt reduces this."},
+   {q:"What is the context window?",
+    o:["The time limit for one API call","Everything the model can consider at once: your instructions, the conversation, tool results and its reply","The browser window where Claude runs","A server-side store of your past chats"],a:1,
+    e:"Everything must fit in the window, measured in tokens. The API keeps no memory between calls: you send the whole conversation each time, much like a REST request that carries all its state."}]},
+ {t:"Claude API, tools and the agent loop", s:"API", g:"Call Claude from code, give it a tool, and write the loop every agent is built on.",
+  learn:[[L.p101,"Claude Platform 101","Course, 1.5 h"],[L.tools,"Tool use overview","Docs"],[L.define,"Define tools","Docs"],[L.stop,"Stop reasons","Docs"],[L.bea,"Building effective agents","Article, read first"]],
+  build:[`In Java, using the ${A(L.java,"official Java SDK")}, give Claude one tool such as <code>get_order_status(orderId)</code> that returns made-up data`,
+   "Write the loop: call Claude; if <code>stop_reason</code> is <code>tool_use</code>, run the tool and send back a <code>tool_result</code>; repeat until <code>end_turn</code>",
+   "Print the message list after each turn and watch the conversation grow"],
+  q:[
+   {q:"Claude's response has stop_reason \"tool_use\". What should your code do next?",
+    o:["Show the reply to the user and stop","Run the requested tool, add the result to the conversation, and call Claude again","Ask Claude to answer without tools","Raise max_tokens and resend the same request"],a:1,
+    e:"\"tool_use\" means Claude is waiting for a tool result. The loop keeps going until stop_reason is \"end_turn\"."},
+   {q:"Which is the most reliable signal that the agent loop is finished?",
+    o:["The reply text contains the word \"done\"","Exactly 5 iterations have run","stop_reason is \"end_turn\"","The reply contains any text"],a:2,
+    e:"The exam guide calls the other three anti-patterns: reading the text for clues, a fixed iteration count as the main stop, or checking whether text exists. A maximum count can stay as a safety net, but not as the main signal."}]},
+ {t:"Prompts and clean JSON output", s:"Prompts", g:"Write instructions that give consistent answers, and force output into an exact JSON shape.",
+  learn:[[L.prompt,"Prompting best practices","Docs, read first"],[L.tut,"Interactive prompt tutorial","Hands-on, GitHub"],[L.so,"Structured outputs","Docs"]],
+  build:["Write an extraction tool with a JSON schema: required fields, nullable fields, and an enum with an \"other\" option plus a detail field",
+   "Force that tool with <code>tool_choice</code> and test it on 5 messy documents, some with missing fields",
+   "Add 2–3 example answers (few-shot) for the hardest document and compare the results"],
+  q:[
+   {q:"Every response must match your JSON schema. What is the most reliable approach?",
+    o:["Say \"reply only in JSON\" in the prompt","Define a tool whose input schema is your JSON schema and require Claude to call it","Raise the temperature","Pull the JSON out with a regex"],a:1,
+    e:"Tool use with a schema guarantees the shape. Prompts alone can still produce broken JSON. The shape being right doesn't make the values right, so you still validate them."},
+   {q:"Some invoices have no due date. Your schema makes due_date required, and Claude sometimes invents one. Best fix?",
+    o:["Make due_date nullable so Claude can return null when it's missing","Add \"NEVER invent dates\" to the prompt","Retry until the date looks valid","Delete due_date from the schema"],a:0,
+    e:"A required field pushes the model to fill in something. A nullable field lets it say \"not in the document\". Retrying can't find information that isn't there."}]},
+ {t:"Extraction pipeline, batches and review", s:"Extraction", g:"Turn your extractor into a reliable pipeline: check, retry, batch, and send unsure results to people.",
+  learn:[[L.batch,"Batch processing","Docs"],[L.evals,"Introduction to evals","Course, 1 h"]],
+  build:["Add checks (totals add up, dates are valid) and a retry that sends back the exact error",
+   "Run a batch of 20–100 short documents with a <code>custom_id</code> for each, then resend only the failed ones",
+   "Ask for a confidence score per field and send low-confidence results to a \"human review\" list",
+   "Measure accuracy per document type, not just one overall number"],
+  q:[
+   {q:"Which job is a good fit for the Message Batches API?",
+    o:["A pre-merge check developers wait on","A chat reply to a customer","A nightly report over 5,000 documents","Live code completion in an editor"],a:2,
+    e:"Batches cost about half as much but can take up to 24 hours, with no speed guarantee. Use them only for work nobody is waiting on. A custom_id matches each result to its request."},
+   {q:"Validation fails: the line items add up to 940 but the stated total is 1,000. What is the best retry?",
+    o:["Send the same request again","Send the document, the failed extraction and the exact error back to Claude","Turn validation off","Ask Claude to be more careful"],a:1,
+    e:"Retrying with the specific error gives Claude what it needs to fix itself. If the information isn't in the document at all, no retry will help."}]},
+ {t:"Claude Code basics", s:"Claude Code", g:"Use Claude Code on a real project and give it your team's rules.",
+  learn:[[L.cc101,"Claude Code 101","Course, 1.5 h"],[L.ccia,"Claude Code in action","Course, 1 h"],[L.best,"Claude Code best practices","Docs, read first"],[L.mem,"CLAUDE.md and rules","Docs"]],
+  build:["In a small project, write a project CLAUDE.md with your coding and testing rules",
+   "Add a <code>.claude/rules/</code> file with <code>paths: [\"**/*Test.java\"]</code> and check with <code>/memory</code> that it loads only for test files",
+   "Use plan mode for a change across many files, and direct execution for a one-line fix. Note the difference."],
+  q:[
+   {q:"A new teammate says Claude Code ignores the team's coding rules. The rules are in your ~/.claude/CLAUDE.md. Why?",
+    o:["CLAUDE.md only works on Linux","That file is personal, in your home folder, and isn't shared through Git. Move the rules to the project's CLAUDE.md.","The teammate needs a bigger context window","Rules must be in a JSON file"],a:1,
+    e:"User-level files apply only to you. Team rules belong in the project's CLAUDE.md, which is committed to Git."},
+   {q:"Which task should start in plan mode?",
+    o:["Fixing a typo in an error message","Adding one null check where the stack trace points","Moving a payment module out of a monolith into its own service, touching 40 files","Renaming a local variable"],a:2,
+    e:"Plan mode suits large, multi-file or architectural changes with several possible approaches. Small, clear fixes go straight to direct execution."}]},
+ {t:"Claude Code for teams and CI", s:"Teams & CI", g:"Share skills, commands and tools with a team, and run Claude Code in a pipeline.",
+  learn:[[L.skillsc,"Introduction to agent skills","Course"],[L.skills,"Skills and commands","Docs"],[L.hooks,"Hooks","Docs"],[L.ccmcp,"MCP in Claude Code","Docs"],[L.ci,"Running in CI/CD","Docs"]],
+  build:["Create a project skill that uses <code>context: fork</code>, <code>allowed-tools</code> and <code>argument-hint</code>",
+   "Add a team command in <code>.claude/commands/</code> and a personal one in <code>~/.claude/commands/</code>",
+   "Set up a shared MCP server in <code>.mcp.json</code> using <code>${GITHUB_TOKEN}</code>, plus a personal one in <code>~/.claude.json</code>",
+   "Run <code>claude -p</code> with <code>--output-format json</code> from a script, the way a CI job would"],
+  q:[
+   {q:"A skill runs a long codebase analysis and floods the main conversation with output. Which setting helps most?",
+    o:["context: fork, which runs it in a separate sub-agent and returns only the result","allowed-tools: Bash","argument-hint","Moving it into CLAUDE.md"],a:0,
+    e:"context: fork keeps verbose work out of the main conversation. allowed-tools limits what a skill may do, and argument-hint prompts for input."},
+   {q:"Your team shares an MCP server that needs a GitHub token. How should you set it up?",
+    o:["Put the token in .mcp.json and commit it","Reference ${GITHUB_TOKEN} in the project's .mcp.json, and each developer sets the variable on their machine","Email the token to the team","Put the token in each person's CLAUDE.md"],a:1,
+    e:"Environment variable expansion keeps secrets out of Git, while the shared server setup stays in the project."}]},
+ {t:"Tools and MCP", s:"MCP", g:"Design tools Claude picks correctly, and build your own MCP server.",
+  learn:[[L.mcpc,"Introduction to MCP","Course, 1 h"],[L.mcpa,"MCP: Advanced topics","Course"],[L.wta,"Writing effective tools for agents","Article, read first"],[L.mcparch,"MCP architecture","Docs"],[L.mcpsrv,"MCP servers explained","Docs"]],
+  build:["Build a Python MCP server with 3–4 tools, including two similar ones with clearly different descriptions",
+   "Return structured errors: <code>isError</code>, an error category, whether a retry can help, and a short message",
+   "Expose one resource, such as a list of available documents",
+   "Connect it to Claude Code and test it with confusing requests"],
+  q:[
+   {q:"Claude keeps choosing search_docs when it should use search_tickets. Both have one-line descriptions. What is the best first step?",
+    o:["Rewrite both descriptions: what each searches, input formats, example queries, and when to use it instead of the other","Merge them into one tool","Put a keyword router in front of Claude","Delete one tool"],a:0,
+    e:"Claude chooses tools mainly from their descriptions. Fixing vague descriptions is the cheapest fix for the real cause. The other options are bigger changes."},
+   {q:"Your MCP tool's database call times out. What should the tool return?",
+    o:["An empty result marked as success","isError: true, with a \"transient\" category, retryable set to true, and a short message","A generic \"Operation failed\"","Nothing: let the agent wait"],a:1,
+    e:"Structured errors let the agent decide what to do, such as retrying a temporary failure. An empty \"success\" hides the problem, and a generic message gives the agent nothing to work with."}]},
+ {t:"Agents with the Agent SDK", s:"Agents", g:"Build a customer-support agent that follows the rules and knows when to call a human.",
+  learn:[[L.sdk,"Agent SDK overview","Docs"],[L.loop,"How the agent loop works","Docs"],[L.sdkhooks,"Hooks in the SDK","Docs"],[L.sess,"Sessions","Docs"],[L.subc,"Introduction to subagents","Course, 45 min"]],
+  build:["Build a support agent with get_customer, lookup_order, process_refund and escalate_to_human, using made-up data",
+   "Block process_refund until get_customer has verified the customer. Use a code check, not a prompt.",
+   "Add a hook that blocks refunds over 500 and sends them to escalate_to_human",
+   "On escalation, hand over a short structured summary: customer ID, issue, amount, recommended action"],
+  q:[
+   {q:"Company rule: refunds over 500 must go to a human. What is the most reliable way to enforce it?",
+    o:["Put it in bold in the system prompt","Add example conversations","A hook that catches process_refund calls over 500, blocks them, and escalates","Ask the agent to double-check its work"],a:2,
+    e:"Prompts work most of the time. When a rule must always hold, use code (a hook or check), which works every time."},
+   {q:"A customer writes: \"I want to talk to a person, now.\" What should the agent do?",
+    o:["Try to fix the issue first, then offer a person","Hand over to a human straight away","Check the customer's sentiment score first","Ask why they want a person"],a:1,
+    e:"Honour an explicit request for a human immediately. For a simple issue without such a request, the agent can offer to solve it first."}]},
+ {t:"Multi-agent systems and context", s:"Multi-agent", g:"Build a boss agent with helpers, keep sources attached, and survive failures.",
+  learn:[[L.mars,"How Anthropic built its multi-agent research system","Article, read first"],[L.cea,"Effective context engineering for AI agents","Article"],[L.sdksub,"Subagents in the SDK","Docs"],[L.ctx,"Context windows","Docs"]],
+  build:["Build a coordinator with two subagents (search and analysis) that run in parallel",
+   "Give each subagent everything it needs in its prompt. It can't see the coordinator's conversation.",
+   "Make subagents return a claim, a source and a date for every finding",
+   "Simulate a subagent timeout, return a structured error, and let the coordinator continue with partial results"],
+  note:"The exam guide calls the tool that starts a subagent the <b>Task</b> tool. Current SDK docs call it the <b>Agent</b> tool. Expect \"Task\" in exam questions.",
+  q:[
+   {q:"A research subagent's answer ignores findings the coordinator already gathered. What is the likely cause?",
+    o:["Subagents don't see the coordinator's conversation. The findings must be passed in the subagent's prompt.","The model is too small","The subagent's temperature is too high","Subagents can only run one at a time"],a:0,
+    e:"Each subagent starts with a fresh, isolated context. Anything it needs must be passed in explicitly."},
+   {q:"Two reliable sources give different numbers for the same statistic. What should the synthesis agent do?",
+    o:["Use the larger number","Average them","Keep both values with their sources and dates, and mark the conflict","Drop the statistic"],a:2,
+    e:"Keep the provenance and show the disagreement. Dates matter too: the two numbers may be from different years rather than truly in conflict."}]},
+ {t:"Practice and book the exam", s:"Practice", g:"Test yourself under exam conditions, fix weak spots, and book your date.",
+  learn:[[L.guide,"Official exam guide","PDF, read it all"]],
+  build:["Answer the 12 sample questions in the exam guide, timed at about 2 minutes each",
+   "Take the official practice test in the Anthropic Partner Academy",
+   "Re-study your two weakest topics. Use your self-check and practice scores.",
+   `Book the exam: Partner Academy → Register → ${A(L.pv,"Pearson VUE")}. Your name must match your ID exactly.`,
+   "For an online exam, run Pearson's system test on the computer you will use"],
+  q:[]}
+];
+
+const DOM = [["Agents & teamwork",27,"How an agent works step by step, and how a boss agent hands work to helper agents."],
+ ["Setting up Claude Code",20,"CLAUDE.md, rules, skills and commands, plan mode, and running in CI."],
+ ["Prompts & clean output",20,"Clear criteria, examples, guaranteed JSON, check-and-retry, batches."],
+ ["Tools & MCP",18,"Tool descriptions, tool errors, which agent gets which tools, connecting MCP servers."],
+ ["Memory & reliability",15,"Long conversations, handing over to a human, errors between agents, keeping sources."]];
+const SC = [["Customer support agent","Handles refunds and complaints with tools, and knows when to call a human."],
+ ["Coding with Claude Code","A team using Claude Code every day: commands, CLAUDE.md, plan mode."],
+ ["Research team of agents","A boss agent and helpers produce a report with sources."],
+ ["Developer helper","An agent that explores and explains an unfamiliar codebase."],
+ ["Claude in CI/CD","Automatic code review and tests on pull requests, with few false alarms."],
+ ["Data extraction","Pulling clean, validated JSON out of messy documents."]];
+const AREAS = [
+ {id:"java",n:"Java and OOP",tip:`Refresh the basics before Week 2 with the free ${A(L.devjava,"Dev.java tutorials")}.`},
+ {id:"http",n:"REST APIs, HTTP and JSON",tip:`Read the ${A(L.http,"MDN overview of HTTP")} before Week 2.`},
+ {id:"git",n:"Git and the terminal",tip:`Read chapters 1–3 of the free ${A(L.git,"Pro Git book")} in Week 1.`},
+ {id:"py",n:"Python",tip:`Add 5–6 hours of the official ${A(L.py,"Python tutorial")} (sections 3–9) across Weeks 1–2. Weeks 7–9 are in Python.`},
+ {id:"llm",n:"How AI models work",tip:"Take Week 1 slowly and finish the whole course before moving on."},
+ {id:"api",n:"Calling the Claude API",tip:"Give Week 2 extra time. Everything after it builds on the agent loop."},
+ {id:"pr",n:"Writing prompts",tip:"Do the whole interactive prompt tutorial in Week 3."},
+ {id:"ag",n:"Agents and MCP",tip:"That's expected: Weeks 7–9 teach this from the start."}];
+const LV = ["New to me","A little","Used it","Confident"];
+const RES = [
+ ["Free courses, in order",[[L.cap,"AI capabilities and limitations","3.5 h"],[L.p101,"Claude Platform 101","1.5 h"],[L.cc101,"Claude Code 101","1.5 h"],[L.ccia,"Claude Code in action","1 h"],[L.skillsc,"Introduction to agent skills",""],[L.subc,"Introduction to subagents","45 min"],[L.mcpc,"Introduction to MCP","1 h"],[L.mcpa,"MCP: Advanced topics",""],[L.evals,"Introduction to evals","1 h"]]],
+ ["Must-read articles",[[L.bea,"Building effective agents",""],[L.wta,"Writing effective tools for agents",""],[L.cea,"Effective context engineering",""],[L.mars,"Multi-agent research system",""],[L.best,"Claude Code best practices",""]]],
+ ["Official docs",[[L.start,"Claude API: get started",""],[L.tools,"Tool use",""],[L.so,"Structured outputs",""],[L.batch,"Batch processing",""],[L.ccdocs,"Claude Code docs",""],[L.sdk,"Agent SDK",""],[L.mcparch,"MCP (modelcontextprotocol.io)",""]]],
+ ["Practice and exam",[[L.guide,"Exam guide with 12 sample questions","PDF"],[L.tut,"Interactive prompt tutorial","GitHub"],[L.cook,"Claude cookbooks: ready code examples","GitHub"],[L.java,"Anthropic Java SDK","GitHub"],[L.pv,"Pearson VUE: booking help",""]]],
+ ["Refreshers (not Anthropic)",[[L.devjava,"Dev.java tutorials","Java"],[L.http,"MDN: overview of HTTP","Web"],[L.git,"Pro Git book","Git"],[L.py,"The Python tutorial","Python"]]]];
+
+/* ids for tasks: w{week}-l{i} and w{week}-b{i}; questions: w{week}-q{i} */
+const tasksOf = i => [...W[i].learn.map((_, j) => `w${i+1}-l${j}`), ...W[i].build.map((_, j) => `w${i+1}-b${j}`)];
+const ALL = W.flatMap((_, i) => tasksOf(i));
+const QN = W.reduce((n, w) => n + w.q.length, 0);
+
+let S = {done:{}, quiz:{}, rate:{}, start:"", t:0};
+const KEY = "ccaf-route-v1";
+const $ = id => document.getElementById(id);
+let localOK = true;
+function loadLocal(){ try { const s = localStorage.getItem(KEY); return s ? JSON.parse(s) : null } catch(e) { localOK = false; return null } }
+function saveLocal(){ try { localStorage.setItem(KEY, JSON.stringify(S)) } catch(e) { localOK = false } }
+function norm(r){
+ const o = {done:{}, quiz:{}, rate:{}, start:"", t:0};
+ if (!r || typeof r !== "object") return o;
+ for (const k of ALL) if (r.done && r.done[k] === true) o.done[k] = true;
+ W.forEach((w, i) => w.q.forEach((_, j) => { const k = `w${i+1}-q${j}`, v = r.quiz && r.quiz[k]; if (Number.isInteger(v) && v >= 0 && v < 4) o.quiz[k] = v }));
+ for (const a of AREAS) { const v = r.rate && r.rate[a.id]; if (Number.isInteger(v) && v >= 1 && v <= 4) o.rate[a.id] = v }
+ if (typeof r.start === "string" && /^\d{4}-\d{2}-\d{2}$/.test(r.start)) o.start = r.start;
+ if (typeof r.t === "number") o.t = r.t;
+ return o;
+}
+
+/* dates (local) */
+const pad2 = n => String(n).padStart(2, "0");
+const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}` };
+const parse = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m-1, d) };
+const add = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const fmt = (d, y) => d.toLocaleDateString("en-GB", y ? {day:"numeric", month:"short", year:"numeric"} : {day:"numeric", month:"short"});
+const startDate = () => parse(S.start || todayStr());
+
+/* static renders */
+$("bars").innerHTML = DOM.map(d => `<div class="bar"><b>${d[0]}</b><span>${d[1]}%</span><div class="track"><div class="fill" style="width:${d[1]/27*100}%"></div></div><small>${d[2]}</small></div>`).join("");
+$("scen").innerHTML = SC.map(s => `<div><b>${s[0]}</b><br><span class="mut small">${s[1]}</span></div>`).join("");
+$("res").innerHTML = RES.map(g => `<div><h3 style="margin-top:0">${g[0]}</h3><ul>${g[1].map(r => `<li>${A(r[0], r[1])}${r[2] ? ` <span>(${r[2]})</span>` : ""}</li>`).join("")}</ul></div>`).join("");
+$("rates").innerHTML = AREAS.map(a => `<div class="rate"><b id="rl-${a.id}">${a.n}</b><div class="seg" role="group" aria-labelledby="rl-${a.id}">${LV.map((l, k) => `<button type="button" id="r-${a.id}-${k+1}" data-a="${a.id}" data-v="${k+1}" aria-pressed="false">${l}</button>`).join("")}</div></div>`).join("");
+
+$("wklist").innerHTML = W.map((w, i) => {
+ const n = i + 1;
+ const learn = w.learn.map((l, j) => `<li><input type="checkbox" id="w${n}-l${j}" data-t="w${n}-l${j}" aria-label="Done: ${l[1]}"><label for="w${n}-l${j}">${A(l[0], l[1])} <span class="meta">${l[2]}</span></label></li>`).join("");
+ const build = w.build.map((b, j) => `<li><input type="checkbox" id="w${n}-b${j}" data-t="w${n}-b${j}"><label for="w${n}-b${j}">${b}</label></li>`).join("");
+ const qs = w.q.map((q, j) => { const k = `w${n}-q${j}`; return `<fieldset><legend>${q.q}</legend>${q.o.map((o, x) => `<label class="opt"><input type="radio" name="${k}" id="${k}-${x}" value="${x}" data-q="${k}"><span>${"ABCD"[x]}. ${o}</span></label>`).join("")}<div class="fb" id="fb-${k}" hidden></div></fieldset>` }).join("");
+ return `<details class="wk" id="week-${n}"><summary><span class="num">${n}</span><span class="wt">Week ${n}: ${w.t}</span><span class="wp" id="wp-${n}"></span><span class="wd" id="wd-${n}"></span></summary><div class="body"><p class="goal">${w.g}</p>${w.note ? `<p class="note">${w.note}</p>` : ""}<h3>Learn</h3><ul class="tasks">${learn}</ul><h3>Build</h3><ul class="tasks">${build}</ul>${qs ? `<h3>Check yourself</h3>${qs}` : ""}</div></details>`;
+}).join("");
+
+/* state → page */
+function feedback(k){
+ const [wi, qi] = k.slice(1).split("-q").map(Number), q = W[wi-1].q[qi], v = S.quiz[k], el = $("fb-" + k);
+ if (v === undefined) { el.hidden = true; return }
+ const ok = v === q.a;
+ el.className = "fb" + (ok ? " ok" : "");
+ el.innerHTML = (ok ? "<b>Correct.</b> " : `<b>Not quite.</b> The answer is ${"ABCD"[q.a]}. `) + q.e;
+ el.hidden = false;
+}
+function current(){ for (let i = 0; i < W.length; i++) if (!tasksOf(i).every(k => S.done[k])) return i; return W.length }
+function update(){
+ const done = ALL.filter(k => S.done[k]).length;
+ $("cnt").textContent = `${done} / ${ALL.length}`;
+ $("bar").style.width = (done / ALL.length * 100) + "%";
+ const ans = Object.keys(S.quiz), right = ans.filter(k => { const [wi, qi] = k.slice(1).split("-q").map(Number); return W[wi-1].q[qi].a === S.quiz[k] }).length;
+ $("qs").textContent = ans.length ? `${right} of ${ans.length} practice answers correct` : `${QN} practice questions to answer`;
+ const c = current();
+ const h = $("here"); h.textContent = "";
+ if (c < W.length) { h.append("You are here: "); const a = document.createElement("a"); a.href = `#week-${c+1}`; a.textContent = `Week ${c+1}: ${W[c].t}`; h.append(a) }
+ else h.textContent = "All weeks done. Time to book the exam.";
+ W.forEach((w, i) => {
+  const t = tasksOf(i), d = t.filter(k => S.done[k]).length, el = $(`week-${i+1}`);
+  $(`wp-${i+1}`).textContent = d === t.length ? "Done" : `${d}/${t.length}`;
+  el.classList.toggle("done", d === t.length);
+  el.classList.toggle("here", i === c);
+ });
+ const sd = startDate();
+ W.forEach((_, i) => { $(`wd-${i+1}`).textContent = `${fmt(add(sd, i*7))} – ${fmt(add(sd, i*7+6))}` });
+ $("exam").textContent = `${fmt(add(sd, 70), true)} or soon after`;
+ draw();
+}
+function apply(){
+ for (const k of ALL) $(k).checked = !!S.done[k];
+ W.forEach((w, i) => w.q.forEach((_, j) => { const k = `w${i+1}-q${j}`; w.q[j].o.forEach((_, x) => { $(`${k}-${x}`).checked = S.quiz[k] === x }); feedback(k) }));
+ for (const a of AREAS) for (let v = 1; v <= 4; v++) $(`r-${a.id}-${v}`).setAttribute("aria-pressed", String(S.rate[a.id] === v));
+ $("start").value = S.start || todayStr();
+ focusTips(); update();
+}
+function focusTips(){
+ const rated = AREAS.filter(a => S.rate[a.id]);
+ const f = $("focus");
+ if (!rated.length) { f.innerHTML = `<p class="mut">Pick a level for each line to see where to spend extra time.</p>`; return }
+ const low = AREAS.filter(a => S.rate[a.id] && S.rate[a.id] <= 2);
+ f.innerHTML = `<h3>Your focus</h3>` + (low.length ? `<ul>${low.map(a => `<li><b>${a.n}:</b> ${a.tip}</li>`).join("")}</ul>` : `<p>No weak spots marked. Move a little faster through Weeks 1–2 and spend the saved time on Weeks 8–9, which carry the most marks.</p>`) + (rated.length < AREAS.length ? `<p class="small mut">${AREAS.length - rated.length} still to rate.</p>` : "");
+}
+
+/* map */
+const svg = $("map");
+const NS = "http://www.w3.org/2000/svg";
+function draw(){
+ const w = svg.clientWidth; if (!w) return;
+ const stops = [...W.map(x => x.s), "Exam"], n = stops.length;
+ const cols = w >= 1100 ? 6 : w >= 520 ? 4 : 3, rows = Math.ceil(n / cols);
+ const px = Math.max(34, w * .07), top = 100, rh = 150, h = top + (rows - 1) * rh + 110;
+ svg.setAttribute("viewBox", `0 0 ${w} ${h}`); svg.style.height = h + "px";
+ const P = stops.map((_, i) => { const r = Math.floor(i / cols), c = r % 2 ? cols - 1 - (i % cols) : i % cols; return {x: px + (w - 2*px) * (c + .5) / cols, y: top + r * rh} });
+ const blob = (ins, seed, amp) => { let d = ""; const cx = w/2, cy = h/2, a = w/2 - 10 - ins, b = h/2 - 10 - ins; for (let k = 0; k <= 160; k++) { const t = k / 160 * Math.PI * 2, c = Math.cos(t), s = Math.sin(t), m = 1 + amp * Math.sin(5*t + seed) * .5 + amp * Math.sin(9*t + seed*2) * .3; const x = cx + a * m * Math.sign(c) * Math.abs(c) ** .25, y = cy + b * m * Math.sign(s) * Math.abs(s) ** .25; d += (k ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1) } return d + "Z" };
+ const c = current();
+ let g = `<path d="${blob(0, 1, .025)}" fill="var(--bg)"/>`;
+ [16, 34, 52].forEach((ins, k) => { g += `<path d="${blob(ins, 1 + k*.7, .03)}" fill="none" stroke="var(--br)" stroke-width="1.2" opacity=".45"/>` });
+ for (let i = 0; i < n - 1; i++) {
+  const p = P[i], q = P[i+1]; let d;
+  if (Math.abs(p.y - q.y) < 1) { const mx = (p.x + q.x) / 2, my = p.y + (i % 2 ? 16 : -16); d = `M${p.x} ${p.y}Q${mx} ${my} ${q.x} ${q.y}` }
+  else { const dir = p.x > w/2 ? 1 : -1, o = Math.min(px * 1.6, 70) * dir; d = `M${p.x} ${p.y}C${p.x + o} ${p.y} ${q.x + o} ${q.y} ${q.x} ${q.y}` }
+  const solid = i < c;
+  g += `<path d="${d}" fill="none" stroke="var(--rt)" stroke-width="${solid ? 6 : 4}" stroke-linecap="round" ${solid ? "" : `stroke-dasharray="2 10" opacity=".8"`}/>`;
+ }
+ P.forEach((p, i) => {
+  const ex = i === n - 1, done = !ex && i < c, here = i === c;
+  const href = ex ? "#exam-tips" : `#week-${i+1}`;
+  let mark;
+  if (ex) mark = `<circle cx="${p.x}" cy="${p.y}" r="18" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><path d="M${p.x-5} ${p.y+9}V${p.y-10}L${p.x+8} ${p.y-5}L${p.x-5} ${p.y}" fill="var(--rt)" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/>`;
+  else if (done) mark = `<circle cx="${p.x}" cy="${p.y}" r="16" fill="var(--rt)"/><path d="M${p.x-6} ${p.y}l4 4 8-9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+  else mark = `<circle cx="${p.x}" cy="${p.y}" r="16" fill="var(--card)" stroke="${here ? "var(--rt)" : "var(--ink)"}" stroke-width="${here ? 5 : 2}"/><text x="${p.x}" y="${p.y + 5}" text-anchor="middle" font-size="14" font-weight="800" fill="var(--ink)">${i+1}</text>`;
+  const lab = `<text x="${p.x}" y="${p.y + 40}" text-anchor="middle" font-size="13" fill="var(--mut)">${ex ? "Goal" : "Week " + (i+1)}</text><text x="${p.x}" y="${p.y + 58}" text-anchor="middle" font-size="15" font-weight="800" fill="var(--ink)">${stops[i]}</text>`;
+  const you = here ? `<text x="${p.x}" y="${p.y - 28}" text-anchor="middle" font-size="13" font-weight="800" fill="var(--rt)">You are here</text>` : "";
+  g += `<a href="${href}" aria-label="${ex ? "Exam" : `Week ${i+1}: ${W[i].t}`}">${mark}${lab}${you}</a>`;
+ });
+ svg.innerHTML = g;
+}
+const ro = new ResizeObserver(() => draw()); ro.observe(svg);
+
+/* saving: this browser only */
+const status = t => { $("save").textContent = t };
+const savedMsg = () => localOK ? "Progress saved in this browser." : "Progress can't be saved in this browser.";
+function changed(){ S.t = Date.now(); saveLocal(); status(savedMsg()) }
+function summary(){
+ const done = ALL.filter(k => S.done[k]).length, c = current();
+ const ans = Object.keys(S.quiz).sort(), wrong = ans.filter(k => { const [wi, qi] = k.slice(1).split("-q").map(Number); return W[wi-1].q[qi].a !== S.quiz[k] });
+ const out = [`CCAF study route progress (${todayStr()})`, `Tasks done: ${done} of ${ALL.length}`, c < W.length ? `Now on: Week ${c+1}, ${W[c].t}` : "All 10 weeks done", `Practice questions: ${ans.length - wrong.length} of ${ans.length} correct (${QN} in total)`];
+ if (wrong.length) out.push("Missed: " + wrong.map(k => { const [wi, qi] = k.slice(1).split("-q").map(Number); return `Week ${wi} Q${qi+1}` }).join(", "));
+ out.push(W.map((_, i) => { const t = tasksOf(i); return `W${i+1} ${t.filter(k => S.done[k]).length}/${t.length}` }).join(" | "));
+ const r = AREAS.filter(x => S.rate[x.id]).map(x => `${x.n}: ${LV[S.rate[x.id]-1]}`);
+ if (r.length) out.push("Self-check: " + r.join("; "));
+ if (S.start) out.push("Start date: " + S.start);
+ return out.join("\n");
+}
+$("copy").addEventListener("click", async () => {
+ const t = summary(), box = $("copybox");
+ try { await navigator.clipboard.writeText(t); box.hidden = true; $("copied").textContent = "Copied. Paste it into a message." }
+ catch(e) { box.hidden = false; box.value = t; box.focus(); box.select(); $("copied").textContent = "Copy this text and paste it into a message." }
+});
+
+/* events */
+$("wklist").addEventListener("change", e => {
+ const el = e.target;
+ if (el.dataset.t) { if (el.checked) S.done[el.dataset.t] = true; else delete S.done[el.dataset.t]; changed(); update() }
+ else if (el.dataset.q) { S.quiz[el.dataset.q] = Number(el.value); feedback(el.dataset.q); changed(); update() }
+});
+$("rates").addEventListener("click", e => {
+ const b = e.target.closest("button[data-a]"); if (!b) return;
+ const a = b.dataset.a, v = Number(b.dataset.v);
+ S.rate[a] = v;
+ for (let k = 1; k <= 4; k++) $(`r-${a}-${k}`).setAttribute("aria-pressed", String(k === v));
+ focusTips(); changed();
+});
+$("start").addEventListener("change", e => { const v = e.target.value; if (/^\d{4}-\d{2}-\d{2}$/.test(v)) { S.start = v; changed(); update() } });
+
+/* boot */
+const loc = loadLocal(); if (loc) S = norm(loc);
+apply();
+const cur = current(); if (cur < W.length) $(`week-${cur+1}`).open = true;
+status(savedMsg());
+function openHash(){ const id = location.hash.slice(1); if (/^week-\d+$/.test(id) && $(id)) $(id).open = true }
+window.addEventListener("hashchange", openHash); openHash();
+}
+</script>
+</body>
+</html>
