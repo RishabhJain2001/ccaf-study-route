@@ -117,6 +117,28 @@ legend{font-weight:600;padding:0 6px;max-width:100%}
 footer{font-size:14px;color:var(--mut)}
 .btn{min-height:44px;padding:8px 16px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font:inherit;font-weight:600;cursor:pointer;margin-top:6px}
 #copybox{width:100%;min-height:150px;margin-top:8px;font:14px/1.4 ui-monospace,Menlo,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--ink);padding:8px}
+#runner{position:fixed;inset:0;z-index:50;overflow-y:auto;background:var(--bg)}
+#rin{max-width:900px;margin:0 auto;padding:0 max(4vw,16px) 70px}
+.rhead{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;flex-wrap:wrap;gap:10px 20px;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:2px solid var(--ink)}
+.rstat{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+#tclock{font-size:24px;font-weight:800;color:var(--rt)}
+.tq legend{font-size:17px}
+.tq em{color:var(--rt);font-style:normal;font-weight:600}
+.opt.ok{background:color-mix(in srgb,#0a8a5f 22%,transparent)}
+.opt.bad{background:color-mix(in srgb,#d62828 20%,transparent)}
+.scn{background:var(--sea);padding:12px 16px;margin:22px 0 6px}
+.scn p{margin:4px 0 0}
+.rfoot{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:flex-end;margin-top:18px}
+.rfoot p{margin:0;color:var(--rt)}
+.rbox{background:var(--card);border:2px solid var(--ink);padding:16px 20px;margin:18px 0}
+.rbox .big{color:var(--rt)}
+.tests{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));margin-top:12px}
+.tcard{background:var(--card);border:1px solid var(--rule);padding:14px 16px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.tcard.major{border:2px solid var(--ink)}
+.tcard.major b{font-size:20px}
+.tcard .btn{margin-top:auto}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:default}
 </style>
 </head>
 <body>
@@ -145,7 +167,7 @@ footer{font-size:14px;color:var(--mut)}
 </section>
 
 <nav class="scroll" aria-label="Sections">
- <a href="#start-here">How to use</a><a href="#exam-facts">The exam</a><a href="#weeks">Weekly route</a><a href="#self-check">Self-check</a><a href="#resources">Resources</a><a href="#exam-tips">Exam tips</a>
+ <a href="#start-here">How to use</a><a href="#exam-facts">The exam</a><a href="#weeks">Weekly route</a><a href="#tests">Tests</a><a href="#self-check">Self-check</a><a href="#resources">Resources</a><a href="#exam-tips">Exam tips</a>
 </nav>
 
 <section class="band" id="start-here">
@@ -154,7 +176,7 @@ footer{font-size:14px;color:var(--mut)}
   <div class="steps">
    <div class="step"><b>1</b><h3 style="margin-top:0">Set your start date</h3><p>At the top. Every week gets its dates, and you see when to book the exam.</p></div>
    <div class="step"><b>2</b><h3 style="margin-top:0">Rate your starting skills</h3><p>In the <a href="#self-check">self-check</a>. It tells you which weeks need extra time.</p></div>
-   <div class="step"><b>3</b><h3 style="margin-top:0">One week at a time</h3><p>Each week: <b>learn</b> (courses, reading), <b>build</b> (hands-on), then <b>check</b> (two practice questions). About 15 hours a week, or 2–3 hours a day.</p></div>
+   <div class="step"><b>3</b><h3 style="margin-top:0">One week at a time</h3><p>Each week: <b>learn</b> (courses, reading), <b>build</b> (hands-on), then <b>check</b> (two practice questions) and take that week's <a href="#tests">test</a>. About 15 hours a week, or 2–3 hours a day.</p></div>
   </div>
   <p class="small mut" style="margin-top:14px">Your ticks, answers and ratings save in this browser as you go, so use the same browser each time. To share how you are doing, press <b>Copy my progress</b> at the top and paste it into a message.</p>
  </div>
@@ -190,6 +212,18 @@ footer{font-size:14px;color:var(--mut)}
   <h2>The 10-week route</h2>
   <p>Open a week to see what to learn, what to build and two practice questions. The tasks are based on the four practice exercises in the official exam guide.</p>
   <div id="wklist"></div>
+ </div>
+</section>
+
+<section class="band" id="tests" style="background:var(--card);border-block:1px solid var(--rule)">
+ <div class="in">
+  <h2>Tests</h2>
+  <p>Take each week's test when you finish the week (aim for 70%+). After Week 10, take the final mock exam and the full simulation (aim for 75%+). Answers and explanations appear only after you submit. Your best score is saved.</p>
+  <h3>After the course</h3>
+  <div class="tests" id="tbig"></div>
+  <h3>Weekly tests</h3>
+  <div class="tests" id="tweeks"></div>
+  <p class="small mut" style="margin-top:14px">Original practice questions written from the official exam objectives. They are not real exam questions.</p>
  </div>
 </section>
 
@@ -231,6 +265,8 @@ footer{font-size:14px;color:var(--mut)}
   </div>
  </div>
 </section>
+
+<div id="runner" hidden role="dialog" aria-label="Test"><div id="rin"></div></div>
 
 <footer class="band">
  <div class="in">
@@ -389,7 +425,9 @@ const W = [
    "Take the official practice test in the Anthropic Partner Academy",
    "Re-study your two weakest topics. Use your self-check and practice scores.",
    `Book the exam: Partner Academy → Register → ${A(L.pv,"Pearson VUE")}. Your name must match your ID exactly.`,
-   "For an online exam, run Pearson's system test on the computer you will use"],
+   "For an online exam, run Pearson's system test on the computer you will use",
+   "Score 75%+ on the final mock exam (see Tests)",
+   "Score 75%+ on the full 60-question, 2-hour simulation"],
   q:[]}
 ];
 
@@ -426,20 +464,21 @@ const tasksOf = i => [...W[i].learn.map((_, j) => `w${i+1}-l${j}`), ...W[i].buil
 const ALL = W.flatMap((_, i) => tasksOf(i));
 const QN = W.reduce((n, w) => n + w.q.length, 0);
 
-let S = {done:{}, quiz:{}, rate:{}, start:"", t:0};
+let S = {done:{}, quiz:{}, rate:{}, start:"", t:0, tests:{}};
 const KEY = "ccaf-route-v1";
 const $ = id => document.getElementById(id);
 let localOK = true;
 function loadLocal(){ try { const s = localStorage.getItem(KEY); return s ? JSON.parse(s) : null } catch(e) { localOK = false; return null } }
 function saveLocal(){ try { localStorage.setItem(KEY, JSON.stringify(S)) } catch(e) { localOK = false } }
 function norm(r){
- const o = {done:{}, quiz:{}, rate:{}, start:"", t:0};
+ const o = {done:{}, quiz:{}, rate:{}, start:"", t:0, tests:{}};
  if (!r || typeof r !== "object") return o;
  for (const k of ALL) if (r.done && r.done[k] === true) o.done[k] = true;
  W.forEach((w, i) => w.q.forEach((_, j) => { const k = `w${i+1}-q${j}`, v = r.quiz && r.quiz[k]; if (Number.isInteger(v) && v >= 0 && v < 4) o.quiz[k] = v }));
  for (const a of AREAS) { const v = r.rate && r.rate[a.id]; if (Number.isInteger(v) && v >= 1 && v <= 4) o.rate[a.id] = v }
  if (typeof r.start === "string" && /^\d{4}-\d{2}-\d{2}$/.test(r.start)) o.start = r.start;
  if (typeof r.t === "number") o.t = r.t;
+ if (r.tests && typeof r.tests === "object") for (const k of Object.keys(r.tests)) { const v = r.tests[k]; if (/^(w[1-9]|final|full)$/.test(k) && v && typeof v.best === "number") o.tests[k] = {best:Math.round(v.best), last:Math.round(+v.last || 0), tries:Math.round(+v.tries || 1), at:typeof v.at === "string" ? v.at.slice(0, 10) : ""} }
  return o;
 }
 
@@ -462,7 +501,7 @@ $("wklist").innerHTML = W.map((w, i) => {
  const learn = w.learn.map((l, j) => `<li><input type="checkbox" id="w${n}-l${j}" data-t="w${n}-l${j}" aria-label="Done: ${l[1]}"><label for="w${n}-l${j}">${A(l[0], l[1])} <span class="meta">${l[2]}</span></label></li>`).join("");
  const build = w.build.map((b, j) => `<li><input type="checkbox" id="w${n}-b${j}" data-t="w${n}-b${j}"><label for="w${n}-b${j}">${b}</label></li>`).join("");
  const qs = w.q.map((q, j) => { const k = `w${n}-q${j}`; return `<fieldset><legend>${q.q}</legend>${q.o.map((o, x) => `<label class="opt"><input type="radio" name="${k}" id="${k}-${x}" value="${x}" data-q="${k}"><span>${"ABCD"[x]}. ${o}</span></label>`).join("")}<div class="fb" id="fb-${k}" hidden></div></fieldset>` }).join("");
- return `<details class="wk" id="week-${n}"><summary><span class="num">${n}</span><span class="wt">Week ${n}: ${w.t}</span><span class="wp" id="wp-${n}"></span><span class="wd" id="wd-${n}"></span></summary><div class="body"><p class="goal">${w.g}</p>${w.note ? `<p class="note">${w.note}</p>` : ""}<h3>Learn</h3><ul class="tasks">${learn}</ul><h3>Build</h3><ul class="tasks">${build}</ul>${qs ? `<h3>Check yourself</h3>${qs}` : ""}</div></details>`;
+ return `<details class="wk" id="week-${n}"><summary><span class="num">${n}</span><span class="wt">Week ${n}: ${w.t}</span><span class="wp" id="wp-${n}"></span><span class="wd" id="wd-${n}"></span></summary><div class="body"><p class="goal">${w.g}</p>${w.note ? `<p class="note">${w.note}</p>` : ""}<h3>Learn</h3><ul class="tasks">${learn}</ul><h3>Build</h3><ul class="tasks">${build}</ul>${qs ? `<h3>Check yourself</h3>${qs}` : ""}${n <= 9 ? `<p style="margin-top:14px"><button type="button" class="btn" data-test="w${n}">Take the Week ${n} test</button></p>` : `<p style="margin-top:14px"><button type="button" class="btn" data-test="final">Take the final mock exam</button> <button type="button" class="btn ghost" data-test="full">Full 60-question simulation</button></p>`}</div></details>`;
 }).join("");
 
 /* state → page */
@@ -501,7 +540,7 @@ function apply(){
  W.forEach((w, i) => w.q.forEach((_, j) => { const k = `w${i+1}-q${j}`; w.q[j].o.forEach((_, x) => { $(`${k}-${x}`).checked = S.quiz[k] === x }); feedback(k) }));
  for (const a of AREAS) for (let v = 1; v <= 4; v++) $(`r-${a.id}-${v}`).setAttribute("aria-pressed", String(S.rate[a.id] === v));
  $("start").value = S.start || todayStr();
- focusTips(); update();
+ focusTips(); update(); if (typeof renderTests === "function") renderTests();
 }
 function focusTips(){
  const rated = AREAS.filter(a => S.rate[a.id]);
@@ -559,6 +598,7 @@ function summary(){
  out.push(W.map((_, i) => { const t = tasksOf(i); return `W${i+1} ${t.filter(k => S.done[k]).length}/${t.length}` }).join(" | "));
  const r = AREAS.filter(x => S.rate[x.id]).map(x => `${x.n}: ${LV[S.rate[x.id]-1]}`);
  if (r.length) out.push("Self-check: " + r.join("; "));
+ const tk = Object.keys(S.tests); if (tk.length) out.push("Tests (best): " + tk.map(k => `${TMETA[k].name} ${S.tests[k].best}%`).join("; "));
  if (S.start) out.push("Start date: " + S.start);
  return out.join("\n");
 }
@@ -582,6 +622,216 @@ $("rates").addEventListener("click", e => {
  focusTips(); changed();
 });
 $("start").addEventListener("change", e => { const v = e.target.value; if (/^\d{4}-\d{2}-\d{2}$/.test(v)) { S.start = v; changed(); update() } });
+
+/* ---------- tests ---------- */
+const DN = ["AI basics","Agents & orchestration","Tools & MCP","Claude Code","Prompts & output","Context & reliability"];
+const WT = {
+1:[
+ [0,"A Java app sends only the newest user message to the Messages API. Claude answers as if the earlier conversation never happened. Why?",["The API is stateless: your code must send the whole conversation every time","The context window is full","The temperature is set too low","The request is missing a session ID header"],0,"The Messages API keeps no memory between calls. Like a stateless REST endpoint, each request must carry the full history."],
+ [0,"Which content belongs in the system prompt rather than in a user message?",["Standing role and rules, such as 'You are a support agent for Acme. Never share internal notes.'","The customer's current question","The results of a tool call","Claude's previous reply"],0,"The system prompt holds standing instructions that apply to the whole conversation. Questions, tool results and replies go in the messages."],
+ [0,"A reply stops in the middle of a sentence. Which stop_reason do you expect?",["<code>max_tokens</code>","<code>end_turn</code>","<code>tool_use</code>","<code>stop_sequence</code>"],0,"<code>max_tokens</code> means the reply hit the length limit you set. Raise the limit or ask for a shorter answer."],
+ [0,"Claude invents details when asked about your company's refund policy. What is the best first step?",["Put the policy text in the prompt and tell Claude to answer only from it, saying when the policy doesn't cover something","Raise the temperature","Fine-tune a custom model","Add 'please be accurate' to the prompt"],0,"Giving the source text and allowing 'not covered' is the simplest fix for the real cause. Fine-tuning is out of scope and far more work."],
+ [0,"Where should your Claude API key live in a Java project?",["In an environment variable or a secrets manager, read at runtime","Hard-coded in a constants class","In application.properties committed to Git","Inside the system prompt"],0,"Keys in code or Git leak. Read them from the environment at runtime."],
+ [0,"Which TWO of these count toward the context window of a single request?",["The system prompt","Tool results included in this request","The model's training data","Messages from earlier calls that you did not resend"],[0,1],"The context window holds what you send in this request plus the reply. Training data is not part of it, and anything you didn't resend isn't there."]
+],
+2:[
+ [1,"Claude's response contains two <code>tool_use</code> blocks. What should your code do?",["Run both tools and send both results back in the next message, each matched to its tool_use_id","Run only the first tool","Ask Claude to choose one tool","Send two separate new requests"],0,"Claude can ask for several tools at once. Return every result together, each tagged with its id."],
+ [2,"How does Claude know which tool result belongs to which tool call?",["Each tool_result carries the matching <code>tool_use_id</code>","By the order the results arrive in","By the tool's name","By a timestamp"],0,"The id links each result to its request, which matters when several tools run in one turn."],
+ [1,"Your agent always calls tool A, then B, then C. Many requests don't need B, and the answers get worse. What is the real problem?",["The fixed sequence: let Claude choose tools from the context (model-driven)","Too few tools","max_tokens is too low","There is no iteration cap"],0,"Agents work best when Claude decides the next tool. A hard-coded sequence is a workflow, and it doesn't adapt to the request."],
+ [2,"Your Java tool code throws an exception. What should go back to Claude?",["A tool_result marked as an error, with a clear message, so Claude can adapt or explain","Nothing: let the loop crash","An empty string marked as success","The same call retried until it works"],0,"Reporting the error lets Claude try another approach or tell the user. Hiding it as success misleads the model."],
+ [1,"In rare cases your agent loop never ends. What is the best design?",["Keep stop_reason as the main exit, and add a maximum-iterations safety net with logging","Stop after exactly 3 iterations every time","Stop when the text contains 'final answer'","Remove the tools after the first call"],0,"stop_reason is the real signal. A cap protects you from runaway loops but shouldn't be the main way to finish."],
+ [1,"Where do tool results go in the conversation?",["In a user-role message with tool_result blocks, right after the assistant's tool_use message","In the system prompt","In place of the assistant's message","In a separate API endpoint"],0,"The history goes: assistant asks for a tool, user turn returns the result, and the loop continues."]
+],
+3:[
+ [4,"A review prompt says 'Only report important issues.' The output is noisy and inconsistent. What is the best fix?",["List exactly what to report (bugs, security, data loss) and what to skip (style, naming), with examples","Add 'be very careful'","Only show findings with confidence above 0.9","Set temperature to 0"],0,"Explicit categories beat vague words and self-reported confidence for precision."],
+ [4,"What makes few-shot examples most useful?",["2–4 examples of tricky or ambiguous cases that show why one choice beat another","20 easy, similar examples","One perfect example","No examples, only longer instructions"],0,"Targeted examples of hard cases teach judgment that carries over to new cases."],
+ [4,"A schema field 'document category' has a long tail of rare types. How should you design it?",["An enum of the common types plus 'other' and a free-text detail field","Free text only","An enum of 300 values","Remove the field"],0,"'other' + detail keeps the data structured while handling new cases."],
+ [4,"You use an extraction tool with <code>tool_choice: \"auto\"</code>, and sometimes Claude replies in prose. What is the fix?",["Set tool_choice to \"any\", or force the extraction tool by name","Ask more politely","Raise max_tokens","Add 'reply in JSON' to the prompt"],0,"'auto' allows plain text. 'any' or a forced tool guarantees a tool call, and so the schema."],
+ [4,"With a strict schema the JSON is always valid, but sometimes tax lands in the discount field. What kind of error is this?",["A semantic error: it needs validation checks and clearer examples","A syntax error","A bug in the JSON schema","A model that is too small"],0,"Tool use removes syntax errors, not meaning errors. Validate the values and add examples."],
+ [4,"Which TWO changes reduce invented values in an extraction?",["Make fields nullable when the information may be missing","Add few-shot examples that return null when a value is absent","Make every field required","Raise max_tokens"],[0,1],"Required fields push Claude to fill something in. Nullable fields plus examples of null teach it to say 'not there'."]
+],
+4:[
+ [4,"5% of extractions fail because the PO number is in a separate document that was never sent. What will retrying with the error message do?",["Not help: the information is missing, so fetch the document or route to a person","Fix it after 2–3 retries","Fix it if the temperature is raised","Fix it if the schema is made stricter"],0,"Retry with feedback fixes format and structure mistakes. It can't create information that isn't in the input."],
+ [4,"Documents arrive all day. Results are due within 30 hours, and a batch can take up to 24 hours. Which submission schedule guarantees the deadline?",["Submit a batch every 4 hours","Submit once a day","Submit every 12 hours","Submit once a week"],0,"Worst case = time waiting before submission + 24 h. Every 4 h gives at most 28 h; daily could reach 48 h."],
+ [4,"In a batch of 100 documents, 7 failed because they were too long. What should you do?",["Resubmit only those 7, found by custom_id, after splitting them into chunks","Resubmit all 100","Switch everything to real-time calls","Ignore the 7"],0,"custom_id lets you find and resend only the failures, with a fix for the cause."],
+ [5,"Overall accuracy is 97%, and the team wants to drop human review. What should happen first?",["Check accuracy per document type and per field","Drop review: 97% is great","Raise the temperature","Retrain the model"],0,"A good overall number can hide a document type or field that performs badly."],
+ [5,"How should you keep measuring quality for high-confidence extractions that skip human review?",["Stratified random sampling of those extractions","Trust the confidence scores","Check only low-confidence items","Audit once a year"],0,"Sampling across segments catches errors and new error patterns that confidence alone misses."],
+ [5,"You route extractions to people using the model's field-level confidence. What makes those scores trustworthy?",["Calibrating the thresholds against a labelled validation set","Asking the model to be honest","Using 0.5 as the cut-off","Averaging the scores across fields"],0,"Raw self-reported confidence is poorly calibrated. Check it against known answers before relying on it."]
+],
+5:[
+ [3,"Every developer's Claude Code should follow your Gradle build commands. Where do they go?",["The project CLAUDE.md, committed to Git","Each person's ~/.claude/CLAUDE.md","A skill","A comment in build.gradle"],0,"Project-level CLAUDE.md is shared through version control. User-level files reach only one person."],
+ [3,"In a monorepo, the payments package needs payment-standards.md and api-standards.md. What is the cleanest setup?",["In packages/payments/CLAUDE.md, @import those two files","Paste every standard into the root CLAUDE.md","Make a skill for each standard","Put them in user-level files"],0,"@import keeps CLAUDE.md modular and pulls in only what that package needs."],
+ [3,"Claude Code seems to follow your instructions only sometimes. How do you check which memory files are loaded?",["<code>/memory</code>","<code>/compact</code>","<code>--resume</code>","<code>/clear</code>"],0,"/memory shows the loaded memory files, so you can spot a file that isn't loading."],
+ [3,"The task is 'Add a null check to parseDate() at line 42', with a stack trace. Which mode?",["Direct execution","Plan mode","Plan mode plus an Explore subagent","Ask for a full architecture review first"],0,"Small, clear, single-file changes don't need planning."],
+ [3,"A long discovery phase fills the conversation with file listings and search output. What helps most?",["The Explore subagent: it does the noisy discovery and returns a summary","Turn plan mode off","Raise max_tokens","Paste the output into CLAUDE.md"],0,"Isolating verbose exploration keeps the main context free for the actual work."],
+ [3,"Which TWO situations call for plan mode?",["Several valid approaches with different infrastructure needs","A change that touches dozens of files","Fixing a typo","A one-line bug with an obvious fix"],[0,1],"Plan mode suits big, multi-file or architectural work where the approach must be chosen first."]
+],
+6:[
+ [3,"A brainstorming skill produces long output that clutters the main session. Which frontmatter helps?",["<code>context: fork</code>","<code>allowed-tools</code>","<code>argument-hint</code>","<code>paths</code>"],0,"context: fork runs the skill in an isolated sub-agent and returns only the result."],
+ [3,"A skill should only write files and never run shell commands. What should you configure?",["allowed-tools in the skill's frontmatter","A line in CLAUDE.md","context: fork","A personal copy of the skill"],0,"allowed-tools limits which tools the skill can use while it runs."],
+ [3,"You want your own variation of the team's /review skill without changing it for teammates. What do you do?",["Create it in ~/.claude/skills/ with a different name","Edit the team skill in .claude/skills/","Add a note to the project CLAUDE.md","Fork the repository"],0,"Personal skills live in your home folder. A different name avoids clashing with the team version."],
+ [3,"After each new push, the CI review re-posts issues it already reported. What is the fix?",["Include the earlier findings and ask for only new or still-unfixed issues","Turn off the review on re-runs","Raise the temperature","Use a bigger model"],0,"Giving prior findings as context prevents duplicate comments."],
+ [3,"CI must post Claude's findings as inline PR comments. Which flags help?",["<code>--output-format json</code> with <code>--json-schema</code>","<code>--verbose</code>","<code>--batch</code>","<code>CLAUDE_HEADLESS=true</code>"],0,"Structured JSON output that matches a schema is easy for the pipeline to parse. The last two options don't exist."],
+ [4,"The same session that wrote the code reviews it and misses bugs. What works better?",["A separate Claude instance that reviews without the writer's reasoning","Asking the same session to 'review critically'","Turning on extended thinking in the same session","Reviewing twice in the same session"],0,"A fresh reviewer doesn't carry the writer's assumptions, so it questions more."]
+],
+7:[
+ [2,"The agent keeps using the built-in Grep instead of your more capable MCP tool search_code_index. What is the best fix?",["Improve the MCP tool's description: what it can do and what it returns","Remove Grep from the system","Rename the tool to 'grep2'","Add more MCP servers"],0,"Claude picks tools from their descriptions. A detailed description shows when the MCP tool is the better choice."],
+ [2,"The agent makes many exploratory calls just to learn which database tables exist. What is better?",["Expose the schema as an MCP resource: a catalogue Claude can read","Add a list_tables tool for every table","Put the schema in every user message","Give the agent more tools"],0,"Resources give visibility into available data without exploratory tool calls."],
+ [2,"Your team needs a standard Jira integration. What should you do first?",["Use an existing community MCP server","Build a custom MCP server","Write a skill that scrapes Jira","Paste Jira exports into prompts"],0,"Reuse community servers for standard integrations. Build custom servers only for team-specific workflows."],
+ [2,"How should lookup_customer report 'no customers match' compared with 'the database timed out'?",["No match = a successful empty result. Timeout = isError, transient, retryable","Both as errors","Both as empty results","Both as 'Operation failed'"],0,"A valid empty result is an answer. A timeout is a failure the agent may retry. Mixing them up causes wrong decisions."],
+ [2,"process_refund rejects a request because it is past the 90-day window. What should the tool return?",["isError with category 'business', retryable false, and a customer-friendly explanation","A transient error so the agent retries","An empty success","A generic 'Operation failed'"],0,"Business-rule errors shouldn't be retried. A clear explanation lets the agent tell the customer."],
+ [2,"Which TWO statements about MCP in Claude Code are true?",["Tools from all configured servers are available at the same time","Team servers go in .mcp.json, with secrets written as ${VAR}","Only one MCP server can be active at a time","Put tokens directly in .mcp.json so teammates need no setup"],[0,1],"All servers connect at startup. Keep the shared config in .mcp.json and the secrets in environment variables."]
+],
+8:[
+ [1,"Three backends return dates as Unix timestamps, ISO 8601 and 'MM/DD'. Where is the best place to normalise them?",["A PostToolUse hook, before Claude sees the results","The system prompt","A few-shot example","Ask the customer for the date"],0,"PostToolUse hooks transform tool results reliably, every time, before the model reads them."],
+ [1,"A customer asks for a refund on order 123, says their address is wrong, and asks why they were billed twice. What should the agent do?",["Split it into three issues, investigate each (in parallel where possible), then give one combined reply","Answer only the first issue","Escalate straight away because it's complex","Ask the customer to send three separate messages"],0,"Breaking a request into its parts, then combining the results, handles multi-issue messages well."],
+ [5,"A customer is annoyed, but the issue is a standard in-policy replacement and they haven't asked for a human. What should the agent do?",["Acknowledge the frustration and offer to fix it; escalate if they ask again","Escalate immediately because of the sentiment","Ignore the emotion","Ask them to calm down first"],0,"Frustration alone isn't a reason to escalate. Offer to resolve it, and honour a repeated request for a human."],
+ [5,"get_customer returns three matches for 'John Smith'. What should the agent do?",["Ask for another identifier, such as email or order number","Pick the most recent account","Pick the account with the most orders","Use all three"],0,"Never guess between matches. Ask for information that tells them apart."],
+ [5,"A customer asks you to match a competitor's price. Your policy only covers price drops on your own site. What should the agent do?",["Escalate: the policy doesn't cover this request","Match the price","Refuse firmly","Offer a random discount"],0,"When policy is silent or unclear on a request, escalate instead of making up a rule."],
+ [1,"The agent escalates to a human who can't see the chat. What should it hand over?",["A structured summary: customer ID, issue, what was tried, amount, recommended action","Just 'customer needs help'","Nothing: the human starts fresh","Only the last customer message"],0,"A structured handoff lets the human act without reading the whole transcript."]
+],
+9:[
+ [1,"The coordinator calls its search subagents one per turn, which is slow. What is the fix?",["Emit several Task calls in one coordinator response so they run in parallel","Use a bigger model","Merge all the subagents into one","Raise max_tokens"],0,"Several Task calls in one response run in parallel. One per turn runs them one after another."],
+ [1,"A coordinator can't start any subagents. What is the likely cause?",["Its allowedTools doesn't include \"Task\"","The subagents have no system prompt","The temperature is too high","MCP isn't configured"],0,"The coordinator needs the Task tool in allowedTools to start subagents. (Current SDK docs call it the Agent tool.)"],
+ [5,"The final report no longer shows which source supports which claim. What is the fix?",["Subagents return claim-to-source mappings (URL, excerpt, date) that synthesis must keep","Ask the synthesis agent to 'add citations'","Use a bigger context window","Remove the synthesis step"],0,"Attribution is lost when findings are compressed. Structured claim-source pairs keep it through each step."],
+ [5,"A 2021 source says 40%, and a 2024 source says 55%, for the same statistic. What should the system do?",["Keep both with their dates, so a change over time isn't mistaken for a contradiction","Keep the newer number","Average them","Drop both"],0,"Dates in the structured output let readers see a change over time. True conflicts are annotated, never silently resolved."],
+ [5,"In a long codebase session, Claude starts mentioning 'typical patterns' instead of the classes it found earlier. What helps?",["Keep a scratchpad file of key findings, and use subagents for noisy exploration","Keep going: it will recover","Raise the temperature","Delete CLAUDE.md"],0,"Context degrades in long sessions. Persisted notes and isolated exploration keep the key facts available."],
+ [5,"Which TWO make a multi-agent pipeline recover well from a crash mid-run?",["Each agent exports its state to a known location","On resume, the coordinator loads a manifest and passes the state into the agents' prompts","Restart everything from scratch","Rely on the model to remember where it stopped"],[0,1],"Structured state exports and a manifest let the system resume where it stopped."]
+]};
+
+const SCN = {
+ "Customer support agent":"You run a customer support agent built with the Agent SDK. It uses MCP tools get_customer, lookup_order, process_refund and escalate_to_human. The goal is 80%+ first-contact resolution, with the right cases escalated.",
+ "Claude Code for a team":"Your team of 12 developers uses Claude Code every day for features, refactoring and bug fixes in a large TypeScript and Java codebase.",
+ "Multi-agent research system":"A coordinator agent sends work to search, document-analysis and synthesis subagents, and produces cited research reports.",
+ "Extraction and CI":"You extract data from invoices and contracts into JSON, and you run Claude Code reviews on every pull request."
+};
+const FINAL = [
+ {s:"Customer support agent", q:[
+  [1,"Policy: refunds over $200 need a manager. The agent sometimes processes $350 refunds when customers insist. What is the most reliable fix?",["A hook that intercepts process_refund over $200, blocks it and routes it to escalation","Put the rule in bold capitals in the system prompt","Add examples of refusing large refunds","Ask the agent to double-check amounts"],0,"Rules with money at stake need deterministic enforcement in code. Prompts work only most of the time."],
+  [5,"After a long chat, the agent's notes say 'customer wants some money back', losing '$84.20 for order #5531 by Friday'. What is the fix?",["Keep a 'case facts' block (amounts, dates, order IDs) in every prompt, outside the summarised history","Summarise more often","Use a bigger model","Ask the customer to repeat the details"],0,"Summaries blur exact values. Keep the transactional facts in their own block."],
+  [5,"lookup_order returns 45 fields, but only 5 matter for returns. The context fills up fast. What helps?",["Trim the result to the relevant fields before it enters the context, for example in a PostToolUse hook","Raise max_tokens","Start a new chat every 5 turns","Ask Claude to ignore the extra fields"],0,"Verbose tool output uses up context. Trim it before it builds up."],
+  [5,"A customer writes: 'I don't want a bot. Put me through to a person.' What should the agent do?",["Escalate to a human immediately","Try to solve the issue first","Ask why they want a person","Check their account first"],0,"Honour an explicit request for a human right away."],
+  [5,"A teammate suggests escalating whenever the sentiment score drops below -0.5. What is the main problem?",["Sentiment doesn't reflect how complex a case is; use explicit escalation criteria with examples","Sentiment analysis is too slow","The threshold should be -0.8","It needs a separate classifier model"],0,"Mood is a poor signal for complexity. Clear criteria with examples work better."],
+  [2,"The support agent has 16 tools and often picks the wrong one. What is the best first step?",["Give it only the tools its role needs, and make the remaining descriptions clear","Add more tools for edge cases","Turn on a higher temperature","Add a keyword router in front of Claude"],0,"Fewer, focused, well-described tools make selection more reliable."],
+  [2,"process_refund returns 'Operation failed' for every problem, so the agent keeps retrying policy rejections. What is the fix?",["Return structured errors with a category, a retryable flag and a clear message","Limit retries to 3","Hide errors from the agent","Retry with exponential backoff"],0,"The agent needs to know whether a retry can help. Business-rule rejections aren't retryable."],
+  [5,"Which TWO are good reasons to escalate to a human?",["The customer explicitly asks for a person","The policy doesn't cover the customer's request","The customer writes in capital letters","The model rates its own confidence below 7 out of 10"],[0,1],"Explicit requests and policy gaps are reliable triggers. Tone and self-reported confidence are not."]
+ ]},
+ {s:"Claude Code for a team", q:[
+  [3,"Test conventions must apply to *.spec.ts files spread across 30 folders. What is the most maintainable approach?",["A .claude/rules/ file with paths: [\"**/*.spec.ts\"]","A CLAUDE.md in each of the 30 folders","A section in the root CLAUDE.md","A testing skill people must remember to run"],0,"Path-scoped rules load automatically for matching files, wherever they live."],
+  [3,"A developer put the team's rules in ~/.claude/CLAUDE.md. New teammates don't get them. What is the fix?",["Move the rules to the project CLAUDE.md in the repository","Ask everyone to copy the file","Turn the rules into a skill","Add them to .mcp.json"],0,"User-level memory is personal. Project-level memory is shared through Git."],
+  [3,"Everyone who clones the repo should get a /deploy-check command. Where does it go?",["<code>.claude/commands/</code> in the repository","<code>~/.claude/commands/</code> on each machine","The root CLAUDE.md","<code>.claude/config.json</code>"],0,"Project commands are version-controlled and available to everyone. The last option doesn't exist."],
+  [3,"Migrating from javax to jakarta touches 120 files, and there are several ways to stage it. How should you start?",["Plan mode to explore and choose an approach, then execute the plan","Direct execution, file by file","Direct execution, switching to plan mode if it gets hard","Ask for all 120 changes in one prompt"],0,"Large, multi-file work with design choices calls for planning first, then execution."],
+  [3,"Claude keeps getting a date conversion wrong, even though you've described it in detail. What is the best next step?",["Give 2–3 concrete input-to-output examples","Write a longer description","Use capital letters for the key rule","Switch models"],0,"Concrete examples settle what prose leaves open to interpretation."],
+  [3,"Two bugs are linked: fixing the cache key changes how invalidation works. How should you ask for the fixes?",["Describe both problems together in one detailed message","Fix them in separate sessions","Fix one, then mention the other next week","Ask only about the cache key"],0,"Problems that affect each other should be solved together. Independent problems can be fixed one by one."],
+  [3,"You are designing caching in an area you don't know well. What helps you avoid missing considerations?",["The interview pattern: have Claude ask you questions before it implements","Direct execution with no questions","A bigger context window","Disabling CLAUDE.md"],0,"Questions first bring up things like invalidation and failure modes before any code is written."],
+  [3,"Your /triage skill needs a ticket ID, but people often run it without one. Which frontmatter helps?",["<code>argument-hint</code>","<code>context: fork</code>","<code>allowed-tools</code>","<code>paths</code>"],0,"argument-hint prompts the user for the parameter the skill needs."]
+ ]},
+ {s:"Multi-agent research system", q:[
+  [1,"A report on 'effects of remote work' covers only productivity. The logs show the coordinator split the topic into three productivity subtopics. What is the root cause?",["The coordinator's task decomposition was too narrow","The search agent's queries were too short","The synthesis agent lost data","The document agent filtered sources"],0,"The subagents did what they were given. The gap comes from how the coordinator split the work."],
+  [1,"The search and analysis subagents often duplicate each other's work. What is the fix?",["Give each subagent a distinct slice (subtopics or source types)","Add a third agent to remove duplicates","Run them one after another","Use a bigger model"],0,"Partitioning the scope up front prevents overlap."],
+  [5,"A document-analysis subagent times out on 1 of 12 documents. What is the best way to handle it?",["Return a structured error with partial results, then the coordinator continues and notes the coverage gap","End the whole research run","Return an empty success","Retry forever"],0,"Structured errors let the coordinator recover. The final report says what is missing."],
+  [5,"The synthesis agent has a small context budget, but upstream agents send long reasoning chains. What is the fix?",["Upstream agents return structured key facts, citations and relevance scores","Give synthesis a bigger model","Truncate the input at random","Remove the citations"],0,"Send downstream only what it needs, in a compact structured form."],
+  [1,"The coordinator prompt has 30 step-by-step instructions, and subagents break on unusual topics. What works better?",["State the research goals and quality criteria, and let the subagents adapt","Add 30 more steps","Hard-code a different pipeline for each topic","Remove the subagents"],0,"Goals and quality bars give the subagents room to handle new cases."],
+  [5,"Findings from 15 sources are combined, and those in the middle are often ignored. What helps?",["Put a summary of key findings at the start, and organise the details under clear headers","Shuffle the sources each time","Make the input longer","Remove the headers"],0,"Models handle the start and end of long inputs best. Lead with the summary and add structure."],
+  [1,"You want to compare two refactoring strategies, both starting from the same codebase analysis. What should you use?",["<code>fork_session</code> to branch from the shared analysis","Run the analysis twice from scratch","<code>/compact</code>","One session that tries both approaches in turn"],0,"Forking creates independent branches from the same starting point."]
+ ]},
+ {s:"Extraction and CI", q:[
+  [4,"Which workload suits the Message Batches API?",["Nightly test generation for the whole repo","An interactive assistant in the IDE","A pre-merge check developers wait on","A live chat reply"],0,"Batches are cheaper but can take up to 24 hours. Use them only for work nobody is waiting on."],
+  [4,"You are about to process 50,000 contracts in batches. What should you do first?",["Refine the prompt on a representative sample","Submit everything and fix errors afterwards","Use the most expensive model","Remove validation to save time"],0,"Testing on a sample first raises the first-pass success rate and avoids costly resubmissions."],
+  [4,"On some invoices the line items don't add up to the stated total. How should the extraction handle it?",["Extract calculated_total alongside stated_total and flag the conflict","Change the stated total to match","Drop those invoices","Ask Claude to make the numbers match"],0,"Self-check fields expose inconsistencies in the source instead of hiding them."],
+  [4,"Each document could match any of 3 extraction schemas, and you must always get structured output. Which tool_choice?",["<code>\"any\"</code>","<code>\"auto\"</code>","Force the first schema","No tools, JSON in the prompt"],0,"'any' guarantees a tool call while letting Claude choose the right schema."],
+  [4,"extract_metadata must always run before the enrichment tools. What should you do?",["Force that tool by name with tool_choice, then continue in the next turns","Describe the order in the system prompt","Set tool_choice to 'any'","Remove the enrichment tools"],0,"Forcing a named tool guarantees which step runs first."],
+  [4,"The 'style' category of CI review comments is 60% false positives, and developers now ignore all comments. What is the best immediate step?",["Turn off the style category for now while you improve its prompt","Keep everything and add 'be careful'","Turn off all reviews","Show only findings with high self-reported confidence"],0,"Removing the noisy category quickly rebuilds trust in the accurate ones."],
+  [4,"Developers dismiss many findings, and you want to know which code patterns trigger the false alarms. What should you add?",["A detected_pattern field to each structured finding","A longer system prompt","A random sample of PRs","A bigger model"],0,"Recording the triggering pattern lets you analyse which patterns lead to dismissals."]
+ ]}
+];
+
+const TMETA = {final:{name:"Final mock exam",mins:60}, full:{name:"Full exam simulation",mins:120}};
+for (let w = 1; w <= 9; w++) TMETA["w"+w] = {name:`Week ${w} test`, mins:0};
+const shuffle = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]] } return b };
+const POOL = () => [...Object.values(WT).flat().map(q => ({q, s:""})), ...FINAL.flatMap(g => g.q.map(q => ({q, s:""})))];
+const FINALN = FINAL.reduce((n, g) => n + g.q.length, 0);
+const fmtT = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` };
+function testCount(k){ return k === "full" ? 60 : k === "final" ? FINALN : WT[+k.slice(1)].length }
+function verdict(k, p){
+ if (k[0] === "w") return p >= 70 ? "Passed. Move on to the next week." : "Below 70%. Re-read this week's notes, then retake.";
+ return p >= 75 ? "Exam-ready on this test. Consider booking." : p >= 60 ? "Close. Revise your weakest topics below, then retake." : "Not yet. Revise the weak topics below and retake in a few days.";
+}
+function renderTests(){
+ const card = (k, sub, big) => { const t = S.tests[k], m = TMETA[k]; return `<div class="tcard${big ? " major" : ""}"><b>${m.name}</b><span class="mut small">${sub}</span><span class="small">${t ? `Best ${t.best}%, last ${t.last}%, ${t.tries} ${t.tries === 1 ? "try" : "tries"}` : "Not taken yet"}</span><button type="button" class="btn${t ? " ghost" : ""}" data-test="${k}">${t ? "Retake" : "Start"}</button></div>` };
+ $("tbig").innerHTML = card("final", `${FINALN} questions in 4 scenarios, 60 minutes`, true) + card("full", "60 random questions from every test, 120 minutes, like the real exam", true);
+ $("tweeks").innerHTML = W.slice(0, 9).map((w, i) => card("w" + (i + 1), `${WT[i+1].length} questions: ${w.t}`)).join("");
+}
+let R = null, tick = null;
+function startTest(k){
+ if (!TMETA[k]) return;
+ let items;
+ if (k === "full") items = shuffle(POOL()).slice(0, 60);
+ else if (k === "final") items = FINAL.flatMap(g => shuffle(g.q.map(q => ({q, s:g.s}))));
+ else items = shuffle(WT[+k.slice(1)].map(q => ({q, s:""})));
+ items.forEach(x => { x.o = shuffle(x.q[2].map((_, i) => i)) });
+ const m = TMETA[k];
+ R = {k, items, ans:{}, done:false, end: m.mins ? Date.now() + m.mins * 60000 : 0, quit:false, warned:false};
+ let last = null;
+ const qs = items.map((it, i) => {
+  const q = it.q, multi = Array.isArray(q[3]);
+  let head = "";
+  if (it.s && it.s !== last) { last = it.s; head = `<div class="scn"><b>Scenario: ${it.s}</b><p>${SCN[it.s]}</p></div>` }
+  const opts = it.o.map((oi, pos) => `<label class="opt" id="o-${i}-${oi}"><input type="${multi ? "checkbox" : "radio"}" name="tq${i}" value="${oi}" data-i="${i}"><span>${"ABCD"[pos]}. ${q[2][oi]}</span></label>`).join("");
+  return `${head}<fieldset class="tq" id="tq-${i}"><legend>${i + 1}. ${q[1]}${multi ? ` <em>(Choose ${q[3].length})</em>` : ""}</legend>${opts}<div class="fb" id="tfb-${i}" hidden></div></fieldset>`;
+ }).join("");
+ $("rin").innerHTML = `<div class="rhead"><div><h2 style="margin:0">${m.name}</h2><span class="mut small">${items.length} questions${m.mins ? `, ${m.mins} minutes` : ""}. Answers appear after you submit.</span></div><div class="rstat">${m.mins ? `<b id="tclock">${fmtT(R.end - Date.now())}</b>` : ""}<span id="tcount" class="small">0 of ${items.length} answered</span><button type="button" class="btn ghost" id="tquit">Close</button></div></div><div id="tres"></div>${qs}<div class="rfoot"><p id="twarn" class="small"></p><button type="button" class="btn" id="tsubmit">Submit test</button></div>`;
+ $("runner").hidden = false; $("runner").scrollTop = 0; document.body.style.overflow = "hidden";
+ clearInterval(tick);
+ if (m.mins) tick = setInterval(() => { if (!R || R.done) return; const left = R.end - Date.now(); $("tclock").textContent = fmtT(left); if (left <= 0) grade(true) }, 1000);
+}
+function answered(){ return R.items.filter((_, i) => { const a = R.ans[i]; return Array.isArray(a) ? a.length : a !== undefined }).length }
+function grade(timeUp){
+ R.done = true; clearInterval(tick);
+ let right = 0; const per = {};
+ R.items.forEach((it, i) => {
+  const q = it.q, a = q[3], multi = Array.isArray(a), g = R.ans[i];
+  const ok = multi ? (Array.isArray(g) && g.length === a.length && a.every(x => g.includes(x))) : g === a;
+  if (ok) right++;
+  per[q[0]] = per[q[0]] || [0, 0]; per[q[0]][1]++; if (ok) per[q[0]][0]++;
+  const good = multi ? a : [a], picked = multi ? (g || []) : (g === undefined ? [] : [g]);
+  q[2].forEach((_, oi) => { const el = $(`o-${i}-${oi}`); el.querySelector("input").disabled = true; if (good.includes(oi)) el.classList.add("ok"); else if (picked.includes(oi)) el.classList.add("bad") });
+  const none = multi ? !picked.length : g === undefined;
+  const fb = $(`tfb-${i}`); fb.hidden = false; fb.className = "fb" + (ok ? " ok" : "");
+  fb.innerHTML = (ok ? "<b>Correct.</b> " : none ? "<b>Not answered.</b> " : "<b>Not quite.</b> ") + q[4];
+ });
+ const p = Math.round(right / R.items.length * 100), prev = S.tests[R.k];
+ S.tests[R.k] = {best: Math.max(p, prev ? prev.best : 0), last: p, tries: (prev ? prev.tries : 0) + 1, at: todayStr()};
+ changed();
+ const rows = Object.keys(per).sort().map(d => { const [r, n] = per[d], pc = Math.round(r / n * 100); return `<div class="bar"><b>${DN[d]}</b><span>${r}/${n}</span><div class="track"><div class="fill" style="width:${pc}%;background:${pc >= 75 ? "var(--ink)" : "var(--rt)"}"></div></div></div>` }).join("");
+ $("tres").innerHTML = `<div class="rbox"><p class="small mut" style="margin:0">${timeUp ? "Time's up. Your answers were submitted." : "Your result"}</p><div class="big">${p}%</div><p><b>${right} of ${R.items.length} correct.</b> ${verdict(R.k, p)}</p>${R.k[0] !== "w" ? `<p class="small mut">The real exam uses a scaled score (pass = 720 of 1,000), so this percentage is only a guide.</p>` : ""}<h3>By topic</h3><div class="bars">${rows}</div><p class="small mut">Red bars are below 75%: revise those first. Scroll down to see every answer explained.</p><p><button type="button" class="btn" data-test="${R.k}">Retake (new order)</button> <button type="button" class="btn ghost" id="tclose2">Back to the guide</button></p></div>`;
+ $("tsubmit").disabled = true; $("tsubmit").textContent = "Submitted"; $("twarn").textContent = "";
+ $("runner").scrollTop = 0;
+ renderTests(); update();
+}
+function closeRunner(){ clearInterval(tick); R = null; $("runner").hidden = true; $("rin").innerHTML = ""; document.body.style.overflow = ""; renderTests() }
+$("runner").addEventListener("change", e => {
+ const el = e.target; if (!R || R.done || el.dataset.i === undefined) return;
+ const i = +el.dataset.i;
+ if (el.type === "radio") R.ans[i] = +el.value;
+ else R.ans[i] = [...document.querySelectorAll(`input[name="tq${i}"]:checked`)].map(x => +x.value);
+ $("tcount").textContent = `${answered()} of ${R.items.length} answered`;
+ R.warned = false; $("twarn").textContent = "";
+});
+$("runner").addEventListener("click", e => {
+ const t = e.target.closest("button"); if (!t || !R) return;
+ if (t.id === "tsubmit" && !R.done) {
+  const left = R.items.length - answered();
+  if (left && !R.warned) { R.warned = true; $("twarn").textContent = `${left} question${left === 1 ? " is" : "s are"} unanswered. Press Submit again to finish anyway.`; return }
+  grade(false);
+ } else if (t.id === "tquit" || t.id === "tclose2") {
+  if (!R.done && answered() && !R.quit) { R.quit = true; t.textContent = "Click again to quit"; return }
+  closeRunner();
+ }
+});
+document.addEventListener("click", e => { const b = e.target.closest("button[data-test]"); if (b) startTest(b.dataset.test) });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && R && R.done) closeRunner() });
+renderTests();
 
 /* boot */
 const loc = loadLocal(); if (loc) S = norm(loc);
